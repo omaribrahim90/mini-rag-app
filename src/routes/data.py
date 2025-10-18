@@ -1,23 +1,31 @@
-from FastAPI import FastAPI ,APIRouter ,Depends ,UploadFile
-import os 
-from helpers.config import get_settings
+from fastapi import FastAPI, APIRouter, Depends, UploadFile, status
+from fastapi.responses import JSONResponse
+import os
+from helpers.config import get_settings, Settings
 from controllers import DataController
 
 
 data_router = APIRouter(
-    prefix = "api/v1/data" ,
-    tags = ["data , files "]
+    prefix="/api/v1/data",
+    tags=["data", "files"],
 )
 
-@data_router.get("/Uplode/{prject_id}") # كل مارفعت ملف لازم يكون له رقم 
-async def uplode_file(prject_id : str , file : UplodeFile ,
-app_settings = Depends(get_settings)) :  # we will do the validation like : size , file type  , so first we have to identify the req we need in the env
 
-#now in the controller we will do the logic 
-           
-           is_valid = DataController().validate_file(file) # we will create this method in the data controller
+@data_router.post("/upload/{project_id}")  # كل ملف لازم يكون له رقم project_id
+async def upload_data(
+    project_id: str,
+    file: UploadFile,
+    app_settings: Settings = Depends(get_settings)
+):
+    # تحقق من الملف عن طريق الكنترولر
+    is_valid, result_signal = DataController().validate_uploaded_file(file=file)
 
-           return is_valid
+    if not is_valid:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"message": result_signal}
+        )
 
+    return {"signal": result_signal}
 
-
+    

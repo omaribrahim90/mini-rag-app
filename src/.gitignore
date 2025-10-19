@@ -1,4 +1,7 @@
 # Byte-compiled / optimized / DLL files
+
+src/Miniconda3-latest-Linux-x86_64.sh*
+
 __pycache__/
 *.py[cod]
 *$py.class
